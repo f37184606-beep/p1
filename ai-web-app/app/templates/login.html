@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>AI智能政企瞭望舆情数据采集与分析系统 - 登录</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+   /* 科技风背景和沉浸式设计 */
+        body {
+            background-color: #0a0a1a; /* 深蓝色背景 */
+            color: #e0e7ff; /* 浅蓝色文字 */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-card {
+            background: rgba(17, 24, 39, 0.8); /* 深色半透明背景 */
+            backdrop-filter: blur(10px); /* 增加模糊效果 */
+            border: 1px solid rgba(79, 70, 229, 0.5); /* 科技感边框 */
+            box-shadow: 0 0 30px rgba(79, 70, 229, 0.4); /* 科技光晕 */
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.8);
+        }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md" id="login-container">
+   <div class="login-card p-8 md:p-10 rounded-xl transition duration-300">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-indigo-400 mb-2">
+            <i class="fas fa-satellite-dish mr-2 text-indigo-500"></i>
+            政企瞭望
+        </h1>
+        <p class="text-sm text-gray-400">AI智能舆情数据采集与分析系统</p>
+    </div>
+    <form id="loginForm" method="POST" action="{{ url_for('main.login') }}">
+     <div class="mb-6">
+      <label class="block text-sm font-medium mb-2 text-gray-300" for="username">
+       <i class="fas fa-user mr-2 text-indigo-400"></i> 用户名
+      </label>
+      <input class="w-full px-4 py-3 bg-gray-800 border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-white placeholder-gray-500 transition duration-200" id="username" name="username" placeholder="请输入用户名" required="" type="text">
+     </div>
+     <div class="mb-8">
+      <label class="block text-sm font-medium mb-2 text-gray-300" for="password">
+       <i class="fas fa-lock mr-2 text-indigo-400"></i> 密 码
+      </label>
+      <input class="w-full px-4 py-3 bg-gray-800 border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-white placeholder-gray-500 transition duration-200" id="password" name="password" placeholder="请输入密码" required="" type="password">
+     </div>
+     <button class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition duration-300 ease-in-out transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50 flex items-center justify-center btn-primary" id="loginButton" type="submit">
+      <i class="fas fa-sign-in-alt mr-2"></i>
+      <span>登 录</span>
+     </button>
+    </form>
+    <div class="mt-6 text-center text-sm text-gray-500">
+     <a class="hover:text-indigo-400 transition duration-200" href="javascript:void(0);">忘记密码?</a>
+     <span class="mx-2">|</span>
+     <a class="hover:text-indigo-400 transition duration-200" href="javascript:void(0);">注册账号</a>
+    </div>
+   </div>
+  </div>
+</body>
+</html>

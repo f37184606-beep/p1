@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% set active_page = "crawler" %}
+
+{% block styles %}
+<style>
+  .tech-panel { border: 1px solid rgba(30, 144, 255, 0.3); box-shadow: 0 0 15px rgba(30, 144, 255, 0.2); background-color: rgba(10, 30, 47, 0.7); }
+</style>
+{% endblock %}
+
+{% block content %}
+ <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-cyan-400">爬虫管理</h1>
+      <a href="{{ url_for('main.dashboard') }}" class="text-sm text-gray-300 hover:text-white">返回后台主页</a>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="tech-panel p-5 rounded-xl">
+        <h2 class="text-lg font-bold text-cyan-400 mb-4">新增爬虫源</h2>
+        <form method="POST" action="{{ url_for('crawler.add_source') }}" class="space-y-4">
+          <div>
+            <label class="block text-sm mb-1">名称</label>
+            <input name="name" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" placeholder="baidu">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm mb-1">类型</label>
+              <input name="type" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" placeholder="baidu">
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Base URL</label>
+              <input name="base_url" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" placeholder="https://www.baidu.com/s">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Cookie</label>
+            <textarea name="cookie" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" rows="3" placeholder="可选"></textarea>
+          </div>
+          <button class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500">保存</button>
+        </form>
+      </div>
+      <div class="tech-panel p-5 rounded-xl">
+        <h2 class="text-lg font-bold text-cyan-400 mb-4">执行百度爬虫</h2>
+        <form method="POST" action="{{ url_for('crawler.run') }}" class="space-y-4">
+          <div>
+            <label class="block text-sm mb-1">关键字</label>
+            <input name="keyword" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" placeholder="如：林俊杰">
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-sm mb-1">页码</label>
+              <input name="page" type="number" value="1" min="1" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+            </div>
+            <div>
+              <label class="block text-sm mb-1">Limit</label>
+              <input name="limit" type="number" value="10" min="1" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+            </div>
+            <div>
+              <label class="block text-sm mb-1">爬虫源</label>
+              <select name="source_id" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+                <option value="">自动</option>
+                {% for s in sources %}
+                <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <button class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-500">执行</button>
+        </form>
+      </div>
+    </div>
+    <div class="tech-panel p-5 rounded-xl">
+      <h2 class="text-lg font-bold text-cyan-400 mb-4">爬虫源管理</h2>
+      <div class="space-y-4">
+        {% for s in sources %}
+        <form method="POST" action="{{ url_for('crawler.update_source') }}" class="p-4 bg-gray-900 rounded border border-blue-900 space-y-3">
+          <input type="hidden" name="id" value="{{ s.id }}">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm mb-1">名称</label>
+              <input name="name" value="{{ s.name }}" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+            </div>
+            <div>
+              <label class="block text-sm mb-1">类型</label>
+              <input name="type" value="{{ s.type }}" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm mb-1">Base URL</label>
+            <input name="base_url" value="{{ s.base_url }}" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+          </div>
+          <div>
+            <label class="block text-sm mb-1">配置(JSON 或 Cookie)</label>
+            <textarea name="cookie" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" rows="3">{{ s.cookie or '' }}</textarea>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="text-sm text-gray-300">启用状态：<span class="font-semibold {{ 'text-green-400' if s.enabled else 'text-red-400' }}">{{ '已启用' if s.enabled else '未启用' }}</span></div>
+            <div class="space-x-2">
+              <button class="px-3 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500">保存修改</button>
+            </div>
+          </div>
+        </form>
+        <div class="flex items-center justify-end space-x-2 mt-2">
+          <form method="POST" action="{{ url_for('crawler.toggle_source') }}" class="inline">
+            <input type="hidden" name="id" value="{{ s.id }}">
+            <button class="px-3 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-500" type="submit">{{ '禁用' if s.enabled else '启用' }}</button>
+          </form>
+          <form method="POST" action="{{ url_for('crawler.delete_source') }}" class="inline" onsubmit="return confirm('确认删除该爬虫源？');">
+            <input type="hidden" name="id" value="{{ s.id }}">
+            <button class="px-3 py-2 bg-red-600 text-white rounded hover:bg-red-500" type="submit">删除</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <!-- 采集任务列表 -->
+    <div class="tech-panel p-5 rounded-xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-list text-cyan-400"></i>
+          <div class="text-lg font-bold text-cyan-400">采集任务列表</div>
+        </div>
+        <button onclick="window.location.reload()" class="text-gray-400 hover:text-white text-sm">
+          <i class="fas fa-sync-alt mr-1"></i>刷新
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-gray-400 border-b border-blue-900 text-sm">
+              <th class="p-3">ID</th>
+              <th class="p-3">关键词</th>
+              <th class="p-3">来源</th>
+              <th class="p-3">状态</th>
+              <th class="p-3">结果数</th>
+              <th class="p-3">创建时间</th>
+              <th class="p-3">完成时间</th>
+              <th class="p-3">操作</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm">
+            {% for task, source_name, result_count in tasks %}
+            <tr class="border-b border-blue-900 hover:bg-gray-800 transition-colors">
+              <td class="p-3 font-mono text-gray-300">#{{ task.id }}</td>
+              <td class="p-3 font-medium text-cyan-400">{{ task.keyword }}</td>
+              <td class="p-3 text-gray-300">{{ '百度搜索引擎' if source_name == 'baidu' else source_name }}</td>
+              <td class="p-3">
+                {% if task.status == 'completed' %}
+                <span class="inline-block px-2 py-0.5 bg-green-900 text-green-400 text-xs rounded border border-green-700">已完成</span>
+                {% elif task.status == 'pending' %}
+                <span class="inline-block px-2 py-0.5 bg-yellow-900 text-yellow-400 text-xs rounded border border-yellow-700">等待中</span>
+                {% elif task.status == 'running' %}
+                <span class="inline-block px-2 py-0.5 bg-blue-900 text-blue-400 text-xs rounded border border-blue-700">进行中</span>
+                {% else %}
+                <span class="inline-block px-2 py-0.5 bg-gray-700 text-gray-300 text-xs rounded border border-gray-600">{{ task.status }}</span>
+                {% endif %}
+              </td>
+              <td class="p-3 text-gray-300">{{ result_count }}</td>
+              <td class="p-3 text-gray-400">{{ task.created_at.strftime('%Y-%m-%d %H:%M:%S') if task.created_at else '-' }}</td>
+              <td class="p-3 text-gray-400">{{ task.executed_at.strftime('%Y-%m-%d %H:%M:%S') if task.executed_at else '-' }}</td>
+              <td class="p-3">
+                <button onclick="viewTaskResults('{{ task.id }}')" class="text-gray-400 hover:text-cyan-400 flex items-center gap-1 transition-colors">
+                  <i class="fas fa-eye"></i> <span>查看</span>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- 结果详情弹窗 -->
+  <div id="resultModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-50">
+    <div class="bg-gray-900 border border-blue-700 rounded-xl p-6 w-11/12 md:w-3/4 lg:w-1/2 max-h-[80vh] flex flex-col">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-cyan-400">任务详情</h3>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="modalContent" class="overflow-y-auto flex-1 space-y-4 pr-2">
+        <!-- 动态加载内容 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function viewTaskResults(taskId) {
+      const modal = document.getElementById('resultModal');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = '<div class="text-center text-gray-400">加载中...</div>';
+      modal.classList.remove('hidden');
+
+      fetch(`/collect/task/${taskId}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.length === 0) {
+            content.innerHTML = '<div class="text-center text-gray-400">该任务无结果数据</div>';
+            return;
+          }
+          content.innerHTML = data.map(item => `
+            <div class="p-3 bg-gray-800 rounded border border-blue-800 flex gap-3">
+              <img src="${item.cover_url || 'https://placehold.co/100x100?text=No+Img'}" class="w-24 h-24 object-cover rounded flex-shrink-0" onerror="this.src='https://placehold.co/100x100?text=No+Img'">
+              <div class="flex-1">
+                <a href="${item.url || '#'}" target="_blank" class="text-white font-semibold hover:text-cyan-400 block mb-1">${item.title}</a>
+                <div class="text-xs text-gray-400 mb-2">来源：${item.source} | 时间：${item.created_at}</div>
+                <div class="text-sm text-gray-300 line-clamp-2">${item.abstract}</div>
+              </div>
+            </div>
+          `).join('');
+        })
+        .catch(err => {
+          content.innerHTML = '<div class="text-center text-red-400">加载失败</div>';
+          console.error(err);
+        });
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').classList.add('hidden');
+    }
+  </script>
+{% endblock %}

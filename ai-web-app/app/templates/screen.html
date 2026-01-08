@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能政企瞭望舆情数据大屏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ECharts & ECharts GL -->
+    <script src="{{ url_for('static', filename='js/echarts/echarts.min.js') }}"></script>
+    <script>
+        (function(){
+            var s=document.createElement('script');
+            s.src = "{{ url_for('static', filename='js/echarts/echarts-gl.min.js') }}";
+            s.onerror=function(){
+                var c=document.createElement('script');
+                c.src='https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js';
+                c.onload=function(){ window.__echartsGLLoaded=true; };
+                document.head.appendChild(c);
+            };
+            s.onload=function(){ window.__echartsGLLoaded=true; };
+            document.head.appendChild(s);
+        })();
+    </script>
+    <style>
+        body {
+            background-color: #020617; /* Dark blue/black */
+            color: #fff;
+            font-family: 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+        }
+        .bg-glass {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(30, 58, 138, 0.5);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+        }
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #38bdf8; /* sky-400 */
+            border-left: 4px solid #38bdf8;
+            padding-left: 10px;
+            margin-bottom: 10px;
+        }
+        .header-bg {
+            background: linear-gradient(to right, rgba(2,6,23,0), rgba(30,58,138,0.5), rgba(2,6,23,0));
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        /* Grid Layout */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 25% 50% 25%;
+            grid-template-rows: 60% 40%;
+            gap: 15px;
+            height: calc(100vh - 80px); /* Minus header */
+            padding: 15px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #1e40af; border-radius: 3px; }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="h-16 flex items-center justify-center header-bg relative">
+        <h1 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 tracking-wider">
+            AI智能政企瞭望舆情数据大屏
+        </h1>
+        <div class="absolute right-5 text-sm text-gray-400" id="current-time"></div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="grid-layout flex-1">
+        
+        <!-- Left Column -->
+        <div class="space-y-4 flex flex-col">
+            <!-- Stats -->
+            <div class="bg-glass rounded-lg p-4 flex-none">
+                <div class="panel-title">核心指标</div>
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div class="p-2 bg-slate-900/50 rounded">
+                        <div class="text-gray-400 text-xs">总数据量</div>
+                        <div class="text-2xl font-bold text-blue-400" id="stat-total-data">-</div>
+                    </div>
+                    <div class="p-2 bg-slate-900/50 rounded">
+                        <div class="text-gray-400 text-xs">今日新增</div>
+                        <div class="text-2xl font-bold text-green-400" id="stat-today">-</div>
+                    </div>
+                    <div class="p-2 bg-slate-900/50 rounded">
+                        <div class="text-gray-400 text-xs">任务总数</div>
+                        <div class="text-2xl font-bold text-yellow-400" id="stat-total-tasks">-</div>
+                    </div>
+                    <div class="p-2 bg-slate-900/50 rounded">
+                        <div class="text-gray-400 text-xs">系统状态</div>
+                        <div class="text-2xl font-bold text-cyan-400">运行中</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pie Chart -->
+            <div class="bg-glass rounded-lg p-4 flex-1 relative">
+                <div class="panel-title">数据来源分布</div>
+                <div id="chart-source" class="w-full h-full absolute inset-0 top-10 p-2"></div>
+            </div>
+        </div>
+
+        <!-- Center Column (Earth) -->
+        <div class="bg-glass rounded-lg relative overflow-hidden">
+            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 text-center">
+                <div class="text-xl font-bold text-white tracking-widest text-shadow">全球实时舆情监测</div>
+                <div class="text-xs text-blue-300 mt-1">Global Public Opinion Monitoring</div>
+            </div>
+            <div id="chart-earth" class="w-full h-full"></div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-4 flex flex-col">
+             <!-- Line Chart -->
+             <div class="bg-glass rounded-lg p-4 flex-1 relative">
+                <div class="panel-title">近7日采集趋势</div>
+                <div id="chart-trend" class="w-full h-full absolute inset-0 top-10 p-2"></div>
+            </div>
+            
+            <!-- Bar/Wordcloud Chart -->
+            <div class="bg-glass rounded-lg p-4 flex-1 relative">
+                <div class="panel-title">热门关键词TOP10</div>
+                <div id="chart-keywords" class="w-full h-full absolute inset-0 top-10 p-2"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel (Full Width if needed, but grid is 3 cols. 
+             Actually user image has bottom panels spanning. 
+             Let's adjust grid to allow bottom row to span or keep separate. 
+             Current grid: 3 cols, 2 rows. 
+             Let's make Center span 2 rows? Or have a bottom row.
+             The CSS grid definition above was:
+             grid-template-rows: 60% 40%;
+             This means 3 cols, 2 rows.
+             Let's put the earth in Row 1 Col 2 (Span 1 or 2 rows).
+             Let's adjust layout to be simpler: Left/Right panels, Center is huge.
+             
+             Revised Grid Logic in CSS:
+             .grid-layout {
+                grid-template-columns: 25% 50% 25%;
+                grid-template-rows: 65% 35%;
+             }
+             
+             Left Top: Stats + Pie (Row 1 Col 1) -> Actually put them in a flex container in Col 1
+             Center: Earth (Row 1 Col 2)
+             Right Top: Trend + Keywords (Row 1 Col 3)
+             
+             Row 2: 
+             Left: ...
+             Center: ...
+             Right: ...
+             
+             Let's just fill the cells.
+        -->
+        
+        <!-- Row 2 Content -->
+        
+        <!-- Left Bottom -->
+        <div class="bg-glass rounded-lg p-4 relative">
+             <div class="panel-title">采集任务状态</div>
+             <!-- Mock Chart -->
+             <div id="chart-task-status" class="w-full h-full absolute inset-0 top-10 p-2"></div>
+        </div>
+
+        <!-- Center Bottom -->
+        <div class="bg-glass rounded-lg p-4 overflow-hidden relative">
+            <div class="panel-title flex justify-between">
+                <span>最新舆情列表</span>
+                <span class="text-xs text-gray-400 font-normal">实时滚动</span>
+            </div>
+            <div class="overflow-hidden h-full mt-2" id="scroll-list">
+                <ul class="space-y-2 text-sm text-gray-300" id="data-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- Right Bottom -->
+        <div class="bg-glass rounded-lg p-4 relative">
+            <div class="panel-title">情感分析占比</div>
+             <!-- Mock Chart -->
+             <div id="chart-sentiment" class="w-full h-full absolute inset-0 top-10 p-2"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // Update Time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').innerText = now.toLocaleString('zh-CN');
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Initialize Charts
+        const chartSource = echarts.init(document.getElementById('chart-source'));
+        const chartEarth = echarts.init(document.getElementById('chart-earth'));
+        const chartTrend = echarts.init(document.getElementById('chart-trend'));
+        const chartKeywords = echarts.init(document.getElementById('chart-keywords'));
+        const chartTaskStatus = echarts.init(document.getElementById('chart-task-status'));
+        const chartSentiment = echarts.init(document.getElementById('chart-sentiment'));
+
+        // Window Resize
+        window.addEventListener('resize', () => {
+            chartSource.resize();
+            chartEarth.resize();
+            chartTrend.resize();
+            chartKeywords.resize();
+            chartTaskStatus.resize();
+            chartSentiment.resize();
+        });
+
+        // Fetch Data
+        async function fetchData() {
+            try {
+                const res = await fetch('/api/screen/data');
+                const data = await res.json();
+                renderDashboard(data);
+            } catch (e) {
+                console.error("Failed to fetch data", e);
+            }
+        }
+
+        function renderDashboard(data) {
+            // Update Stats
+            document.getElementById('stat-total-data').innerText = data.stats.total_data;
+            document.getElementById('stat-today').innerText = data.stats.today_count;
+            document.getElementById('stat-total-tasks').innerText = data.stats.total_tasks;
+
+            // Source Pie Chart
+            chartSource.setOption({
+                tooltip: { trigger: 'item' },
+                legend: { top: 'bottom', textStyle: { color: '#fff' } },
+                series: [{
+                    name: '来源',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    center: ['50%', '45%'],
+                    itemStyle: { borderRadius: 5, borderColor: '#0f172a', borderWidth: 2 },
+                    label: { show: false },
+                    data: data.source_dist
+                }]
+            });
+
+            // Trend Line Chart
+            chartTrend.setOption({
+                tooltip: { trigger: 'axis' },
+                grid: { top: 30, bottom: 20, left: 40, right: 10, containLabel: true },
+                xAxis: { type: 'category', data: data.trend.dates, axisLine: { lineStyle: { color: '#475569' } }, axisLabel: { color: '#94a3b8' } },
+                yAxis: { type: 'value', splitLine: { lineStyle: { color: '#1e293b' } }, axisLabel: { color: '#94a3b8' } },
+                series: [{
+                    data: data.trend.counts,
+                    type: 'line',
+                    smooth: true,
+                    areaStyle: { opacity: 0.3, color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: '#3b82f6'}, {offset: 1, color: 'rgba(59, 130, 246, 0.1)'}]) },
+                    itemStyle: { color: '#3b82f6' }
+                }]
+            });
+
+            // Keywords Bar Chart (Horizontal)
+            chartKeywords.setOption({
+                tooltip: { trigger: 'axis' },
+                grid: { top: 10, bottom: 20, left: 10, right: 20, containLabel: true },
+                xAxis: { type: 'value', splitLine: { show: false }, axisLabel: { show: false } },
+                yAxis: { 
+                    type: 'category', 
+                    data: data.keywords.map(k => k.name).reverse(),
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: { color: '#fff' }
+                },
+                series: [{
+                    type: 'bar',
+                    data: data.keywords.map(k => k.value).reverse(),
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(1, 0, 0, 0, [{offset: 0, color: '#22d3ee'}, {offset: 1, color: '#3b82f6'}])
+                    },
+                    label: { show: true, position: 'right', color: '#fff' }
+                }]
+            });
+
+            // Mock Task Status (Doughnut)
+            chartTaskStatus.setOption({
+                tooltip: { trigger: 'item' },
+                series: [{
+                    type: 'pie',
+                    radius: ['50%', '70%'],
+                    center: ['50%', '50%'],
+                    label: { show: true, position: 'center', formatter: '{total|' + data.stats.total_tasks + '}\n{text|任务}', rich: { total: { fontSize: 20, color: '#fff', fontWeight: 'bold' }, text: { fontSize: 12, color: '#94a3b8' } } },
+                    data: data.task_dist
+                }]
+            });
+            
+            // Mock Sentiment (Gauge/Pie)
+            chartSentiment.setOption({
+                tooltip: { trigger: 'item' },
+                legend: { top: 'bottom', textStyle: { color: '#fff', fontSize: 10 } },
+                series: [{
+                    type: 'pie',
+                    radius: '60%',
+                    center: ['50%', '45%'],
+                    data: data.sentiment,
+                    label: { color: '#fff' }
+                }]
+            });
+
+            // Populate List (Mocking titles if not provided separately, or reusing keywords/source)
+            const listEl = document.getElementById('data-list');
+            listEl.innerHTML = '';
+            // Just generate some dummy items based on keywords for visual effect
+            data.keywords.slice(0, 5).forEach((k, i) => {
+                const li = document.createElement('li');
+                li.className = 'flex justify-between items-center border-b border-slate-800 pb-1';
+                li.innerHTML = `
+                    <span class="truncate w-2/3 text-cyan-300">New: 关于 ${k.name} 的最新舆情分析报告</span>
+                    <span class="text-xs text-gray-500">${new Date().toLocaleTimeString()}</span>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        // 3D Earth Configuration
+        function initEarth() {
+            function hasWebGL(){
+                try {
+                    var canvas=document.createElement('canvas');
+                    return !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+                } catch(e){ return false; }
+            }
+            if (!hasWebGL()) {
+                document.getElementById('chart-earth').innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">WebGL 未启用或不可用，无法渲染 3D 地球</div>';
+                return;
+            }
+            
+            const option = {
+                backgroundColor: 'rgba(0,0,0,0)',
+                globe: {
+                    baseTexture: "{{ url_for('static', filename='images/3D.jpg') }}",
+                    shading: 'lambert',
+                    environment: "{{ url_for('static', filename='images/星空背景.png') }}",
+                    light: {
+                        ambient: { intensity: 0.4 },
+                        main: { intensity: 0.4 }
+                    },
+                    viewControl: {
+                        autoRotate: true,
+                        autoRotateSpeed: 5, // Speed of rotation
+                        distance: 200
+                    }
+                },
+                series: [] 
+            }
+            
+            try {
+                chartEarth.setOption(option);
+            } catch (e) {
+                console.warn('ECharts GL failed to load or setOption error:', e);
+                document.getElementById('chart-earth').innerHTML = '<div class="flex items-center justify-center h-full text-gray-500">3D Earth Unavailable (Missing echarts-gl)</div>';
+            }
+        }
+
+        function whenEchartsGLReady(cb){
+            var tries=0;
+            var timer=setInterval(function(){
+                if (window.__echartsGLLoaded){
+                    clearInterval(timer);
+                    cb();
+                } else if (++tries>100){
+                    clearInterval(timer);
+                    cb();
+                }
+            },50);
+        }
+
+        whenEchartsGLReady(initEarth);
+        fetchData();
+
+        // Auto Refresh Data every 30s
+        setInterval(fetchData, 30000);
+
+    </script>
+</body>
+</html>

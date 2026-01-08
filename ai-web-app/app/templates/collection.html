@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% set active_page = "collection" %}
+
+{% block styles %}
+<style>
+  .tech-panel { border: 1px solid rgba(30, 144, 255, 0.3); box-shadow: 0 0 15px rgba(30, 144, 255, 0.2); background-color: rgba(10, 30, 47, 0.7); }
+  .toggle { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 9999px; border: 1px solid rgba(30, 144, 255, 0.4); background: rgba(10, 30, 47, 0.5); cursor: pointer; }
+  .toggle input { display: none; }
+  .toggle .dot { width: 18px; height: 18px; border-radius: 9999px; margin-right: 8px; background: #334155; }
+  .toggle.active .dot { background: #22c55e; }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-cyan-400">采集管理</h1>
+      <div class="space-x-3">
+        <a href="{{ url_for('main.dashboard') }}" class="text-sm text-gray-300 hover:text-white">返回后台主页</a>
+        <a href="{{ url_for('crawler.manage') }}" class="text-sm text-gray-300 hover:text-white">爬虫管理</a>
+      </div>
+    </div>
+    <!-- 关键字输入框 -->
+    <div class="tech-panel p-5 rounded-xl space-y-3">
+      <label class="block text-sm">关键字</label>
+      <input id="keyword" class="w-full px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white" placeholder="请输入关键字，如：林俊杰">
+      <div class="flex items-center space-x-3">
+        <input id="limit" type="number" min="1" value="10" class="w-24 px-3 py-2 bg-gray-800 border border-blue-700 rounded text-white">
+        <button id="startBtn" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500">开始采集</button>
+        <button id="saveBtn" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-500">保存选中</button>
+      </div>
+    </div>
+    <!-- 爬虫源选择开关面板 -->
+    <div class="tech-panel p-5 rounded-xl space-y-3">
+      <div class="text-lg font-bold text-cyan-400 mb-2">选择爬虫源</div>
+      <div id="sourcePanel" class="flex flex-wrap gap-3">
+        {% if sources and sources|length > 0 %}
+        {% for s in sources %}
+        <label class="toggle" data-id="{{ s.id }}">
+          <span class="dot"></span>
+          <span class="text-sm">{{ s.name }}</span>
+          <input type="checkbox">
+        </label>
+        {% endfor %}
+        {% else %}
+        <div class="text-sm text-gray-300">尚未设置爬虫源，默认使用百度。可前往“爬虫管理”新增。</div>
+        {% endif %}
+      </div>
+    </div>
+    <!-- 实时采集预览 -->
+    <div class="tech-panel p-5 rounded-xl">
+      <div class="text-lg font-bold text-cyan-400 mb-4">实时采集预览</div>
+      <div id="results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- 采集任务列表 -->
+    <div class="tech-panel p-5 rounded-xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-list text-cyan-400"></i>
+          <div class="text-lg font-bold text-cyan-400">采集任务列表</div>
+        </div>
+        <button onclick="window.location.reload()" class="text-gray-400 hover:text-white text-sm">
+          <i class="fas fa-sync-alt mr-1"></i>刷新
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-gray-400 border-b border-blue-900 text-sm">
+              <th class="p-3">ID</th>
+              <th class="p-3">关键词</th>
+              <th class="p-3">来源</th>
+              <th class="p-3">状态</th>
+              <th class="p-3">结果数</th>
+              <th class="p-3">创建时间</th>
+              <th class="p-3">完成时间</th>
+              <th class="p-3">操作</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm">
+            {% for task, source_name, result_count in tasks %}
+            <tr class="border-b border-blue-900 hover:bg-gray-800 transition-colors">
+              <td class="p-3 font-mono text-gray-300">#{{ task.id }}</td>
+              <td class="p-3 font-medium text-cyan-400">{{ task.keyword }}</td>
+              <td class="p-3 text-gray-300">{{ '百度搜索引擎' if source_name == 'baidu' else source_name }}</td>
+              <td class="p-3">
+                {% if task.status == 'completed' %}
+                <span class="inline-block px-2 py-0.5 bg-green-900 text-green-400 text-xs rounded border border-green-700">已完成</span>
+                {% elif task.status == 'pending' %}
+                <span class="inline-block px-2 py-0.5 bg-yellow-900 text-yellow-400 text-xs rounded border border-yellow-700">等待中</span>
+                {% elif task.status == 'running' %}
+                <span class="inline-block px-2 py-0.5 bg-blue-900 text-blue-400 text-xs rounded border border-blue-700">进行中</span>
+                {% else %}
+                <span class="inline-block px-2 py-0.5 bg-gray-700 text-gray-300 text-xs rounded border border-gray-600">{{ task.status }}</span>
+                {% endif %}
+              </td>
+              <td class="p-3 text-gray-300">{{ result_count }}</td>
+              <td class="p-3 text-gray-400">{{ task.created_at.strftime('%Y-%m-%d %H:%M:%S') if task.created_at else '-' }}</td>
+              <td class="p-3 text-gray-400">{{ task.executed_at.strftime('%Y-%m-%d %H:%M:%S') if task.executed_at else '-' }}</td>
+              <td class="p-3">
+                <button onclick="viewTaskResults('{{ task.id }}')" class="text-gray-400 hover:text-cyan-400 flex items-center gap-1 transition-colors">
+                  <i class="fas fa-eye"></i> <span>查看</span>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <!-- 结果详情弹窗 -->
+  <div id="resultModal" class="fixed inset-0 bg-black bg-opacity-70 hidden flex items-center justify-center z-50">
+    <div class="bg-gray-900 border border-blue-700 rounded-xl p-6 w-11/12 md:w-3/4 lg:w-1/2 max-h-[80vh] flex flex-col">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-cyan-400">任务详情</h3>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="modalContent" class="overflow-y-auto flex-1 space-y-4 pr-2">
+        <!-- 动态加载内容 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function viewTaskResults(taskId) {
+      const modal = document.getElementById('resultModal');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = '<div class="text-center text-gray-400">加载中...</div>';
+      modal.classList.remove('hidden');
+
+      fetch(`/collect/task/${taskId}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.length === 0) {
+            content.innerHTML = '<div class="text-center text-gray-400">该任务无结果数据</div>';
+            return;
+          }
+          content.innerHTML = data.map(item => `
+            <div class="p-3 bg-gray-800 rounded border border-blue-800 flex gap-3">
+              <img src="${item.cover_url || 'https://placehold.co/100x100?text=No+Img'}" class="w-24 h-24 object-cover rounded flex-shrink-0" onerror="this.src='https://placehold.co/100x100?text=No+Img'">
+              <div class="flex-1">
+                <a href="${item.url || '#'}" target="_blank" class="text-white font-semibold hover:text-cyan-400 block mb-1">${item.title}</a>
+                <div class="text-xs text-gray-400 mb-2">来源：${item.source} | 时间：${item.created_at}</div>
+                <div class="text-sm text-gray-300 line-clamp-2">${item.abstract}</div>
+              </div>
+            </div>
+          `).join('');
+        })
+        .catch(err => {
+          content.innerHTML = '<div class="text-center text-red-400">加载失败</div>';
+          console.error(err);
+        });
+    }
+
+    function closeModal() {
+      document.getElementById('resultModal').classList.add('hidden');
+    }
+
+    const sourcePanel = document.getElementById('sourcePanel');
+    sourcePanel.addEventListener('click', (e) => {
+      const label = e.target.closest('label.toggle');
+      if (!label) return;
+      const cb = label.querySelector('input[type="checkbox"]');
+      cb.checked = !cb.checked;
+      label.classList.toggle('active', cb.checked);
+    });
+
+    const startBtn = document.getElementById('startBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const resultsEl = document.getElementById('results');
+    const keywordEl = document.getElementById('keyword');
+    const limitEl = document.getElementById('limit');
+    let es = null;
+    let buffer = []; // 当前页面内的结果缓存
+
+    function getSelectedSourceIds() {
+      const labels = sourcePanel.querySelectorAll('label.toggle');
+      const ids = [];
+      labels.forEach(l => {
+        const cb = l.querySelector('input[type="checkbox"]');
+        if (cb && cb.checked) ids.push(l.getAttribute('data-id'));
+      });
+      return ids.join(',');
+    }
+
+    function appendCard(item) {
+      const img = item.cover_url || 'https://placehold.co/480x270?text=No+Image&font=roboto';
+      const card = document.createElement('div');
+      card.className = 'p-3 bg-gray-900 rounded border border-blue-900';
+      card.innerHTML = `
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" class="mt-1 select-item">
+          <div class="flex-1">
+            <img src="${img}" class="w-full h-40 object-cover rounded mb-2" onerror="this.src='https://placehold.co/480x270?text=No+Image'">
+            <a href="${item.url || '#'}" target="_blank" class="text-white font-semibold hover:text-cyan-400 block">${item.title || '未标题'}</a>
+            <div class="text-xs text-gray-400 mt-1">来源：${item.source || '未知'} | 时间：${new Date(item.ts || Date.now()).toLocaleString()}</div>
+            <div class="text-sm text-gray-300 mt-1">${item.abstract || ''}</div>
+          </div>
+        </label>
+      `;
+      resultsEl.appendChild(card);
+      card.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (es) { es.close(); es = null; }
+      buffer = [];
+      resultsEl.innerHTML = '';
+      const keyword = keywordEl.value.trim();
+      const limit = parseInt(limitEl.value || '10', 10);
+      const srcIds = getSelectedSourceIds();
+      const url = `/collect/stream?keyword=${encodeURIComponent(keyword)}&limit=${limit}&source_ids=${encodeURIComponent(srcIds)}`;
+      es = new EventSource(url);
+      es.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data || '{}');
+          buffer.push(data);
+          appendCard(data);
+        } catch (e) {}
+      };
+      es.onerror = () => {
+        if (es) es.close();
+      };
+    });
+
+    saveBtn.addEventListener('click', () => {
+      const cards = Array.from(resultsEl.querySelectorAll('.p-3.bg-gray-900'));
+      const toSave = [];
+      cards.forEach((card, idx) => {
+        const cb = card.querySelector('input.select-item');
+        if (cb && cb.checked && buffer[idx]) {
+          toSave.push(buffer[idx]);
+        }
+      });
+      if (toSave.length === 0) return;
+      const sourceName = 'baidu';
+      const payload = { keyword: keywordEl.value.trim(), source_name: sourceName, items: toSave };
+      fetch('/collect/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).then(r => r.json()).then(resp => {
+        // 简单提示：可在页面顶部显示保存成功
+      });
+    });
+  </script>
+{% endblock %}

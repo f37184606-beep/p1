@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% set active_page = "deep_collection" %}
+
+{% block title %}深采管理 - AI智能政企瞭望{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-cyan-400">深采管理</h1>
+      <div class="flex gap-2">
+          <button onclick="batchDelete()" class="px-4 py-2 bg-red-600/80 text-white rounded hover:bg-red-600 transition-colors">
+              <i class="fas fa-trash mr-2"></i>批量删除
+          </button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="tech-panel p-5 rounded-xl">
+      <form method="GET" action="{{ url_for('data.list_deep_collection') }}" class="flex gap-3">
+        <input name="q" value="{{ request.args.get('q', '') }}" class="flex-1 px-4 py-2 bg-gray-800 border border-blue-700 rounded text-white focus:outline-none focus:border-cyan-400" placeholder="搜索URL、标题或内容...">
+        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500 transition-colors">
+          <i class="fas fa-search mr-2"></i>搜索
+        </button>
+      </form>
+    </div>
+
+    <!-- Table -->
+    <div class="tech-panel p-5 rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-gray-400 border-b border-blue-900 text-sm">
+              <th class="p-3 w-10 text-center">
+                  <input type="checkbox" id="selectAll" onclick="toggleSelectAll()" class="rounded bg-gray-700 border-gray-600 text-cyan-500 focus:ring-cyan-500">
+              </th>
+              <th class="p-3 w-16">ID</th>
+              <th class="p-3">源数据标题/URL</th>
+              <th class="p-3 w-24">状态</th>
+              <th class="p-3 w-40">更新时间</th>
+              <th class="p-3 w-40 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm">
+            {% if results %}
+            {% for item in results %}
+            <tr class="border-b border-blue-900 hover:bg-gray-800 transition-colors">
+              <td class="p-3 text-center">
+                  <input type="checkbox" name="selected_ids" value="{{ item.id }}" class="item-checkbox rounded bg-gray-700 border-gray-600 text-cyan-500 focus:ring-cyan-500">
+              </td>
+              <td class="p-3 font-mono text-gray-400">{{ item.id }}</td>
+              <td class="p-3">
+                  <div class="font-medium text-cyan-400 truncate max-w-md" title="{{ item.source_data.title if item.source_data else '未知源' }}">
+                      {{ item.source_data.title if item.source_data else '未知源' }}
+                  </div>
+                  <div class="text-xs text-gray-500 truncate max-w-md" title="{{ item.url }}">{{ item.url }}</div>
+              </td>
+              <td class="p-3">
+                  {% if item.status == 'completed' %}
+                  <span class="text-green-400"><i class="fas fa-check-circle mr-1"></i>完成</span>
+                  {% elif item.status == 'processing' %}
+                  <span class="text-yellow-400"><i class="fas fa-spinner fa-spin mr-1"></i>进行中</span>
+                  {% elif item.status == 'failed' %}
+                  <span class="text-red-400" title="{{ item.error_message }}"><i class="fas fa-times-circle mr-1"></i>失败</span>
+                  {% else %}
+                  <span class="text-gray-400">等待中</span>
+                  {% endif %}
+              </td>
+              <td class="p-3 text-gray-400 font-mono text-xs">{{ item.updated_at.strftime('%Y-%m-%d %H:%M') if item.updated_at else '' }}</td>
+              <td class="p-3 text-center flex justify-center gap-2">
+                  <button onclick="viewContent('{{ item.id }}')" class="text-blue-400 hover:text-white" title="查看">
+                      <i class="fas fa-eye"></i>
+                  </button>
+                  <button onclick="editContent('{{ item.id }}')" class="text-green-400 hover:text-white" title="编辑">
+                      <i class="fas fa-edit"></i>
+                  </button>
+                  <button onclick="deleteDeep('{{ item.id }}')" class="text-red-400 hover:text-red-300" title="删除">
+                      <i class="fas fa-trash"></i>
+                  </button>
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr><td colspan="6" class="p-8 text-center text-gray-500">暂无深度采集数据</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      {% if pagination.pages > 1 %}
+      <div class="flex justify-center mt-6 gap-2">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('data.list_deep_collection', page=pagination.prev_num, q=request.args.get('q', '')) }}" class="pagination-link">上一页</a>
+        {% endif %}
+        <span class="pagination-link active">{{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+        <a href="{{ url_for('data.list_deep_collection', page=pagination.next_num, q=request.args.get('q', '')) }}" class="pagination-link">下一页</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+</div>
+
+<!-- Content View Modal -->
+<div id="contentModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-[#0f2238] border border-blue-500/30 rounded-xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl">
+        <div class="p-4 border-b border-blue-900 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-cyan-400">采集内容详情</h3>
+            <button onclick="closeContentModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="flex-1 overflow-auto p-6 bg-[#050e1a] text-gray-300 font-mono text-sm whitespace-pre-wrap" id="modalContentBody">
+            <!-- Content -->
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-[#0f2238] border border-blue-500/30 rounded-xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl">
+        <div class="p-4 border-b border-blue-900 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-cyan-400">编辑采集内容</h3>
+            <button onclick="closeEditModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="flex-1 p-6 bg-[#050e1a]">
+            <input type="hidden" id="editId">
+            <textarea id="editContentBody" class="w-full h-full bg-gray-800 text-gray-300 font-mono text-sm p-4 rounded border border-gray-700 focus:border-cyan-500 focus:outline-none resize-none"></textarea>
+        </div>
+        <div class="p-4 border-t border-blue-900 flex justify-end gap-3">
+            <button onclick="closeEditModal()" class="px-4 py-2 text-gray-400 hover:text-white transition">取消</button>
+            <button onclick="saveEdit()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded transition shadow-lg shadow-cyan-500/30">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSelectAll() {
+        const selectAll = document.getElementById('selectAll');
+        const checkboxes = document.querySelectorAll('.item-checkbox');
+        checkboxes.forEach(cb => cb.checked = selectAll.checked);
+    }
+
+    function getSelectedIds() {
+        const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    function batchDelete() {
+        const ids = getSelectedIds();
+        if (ids.length === 0) {
+            alert('请先选择要删除的项');
+            return;
+        }
+        if (!confirm(`确定要删除选中的 ${ids.length} 项吗？`)) return;
+
+        const formData = new FormData();
+        formData.append('ids', ids.join(','));
+
+        fetch("{{ url_for('data.batch_delete_deep_collection') }}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('删除失败: ' + (data.message || '未知错误'));
+        });
+    }
+
+    function deleteDeep(id) {
+        if(!confirm('确定删除该记录吗？')) return;
+        const formData = new FormData();
+        formData.append('id', id);
+        fetch("{{ url_for('data.delete_deep_collection') }}", {
+            method: 'POST',
+            body: formData
+        }).then(res => res.json()).then(data => {
+            if(data.success) location.reload();
+            else alert('删除失败');
+        });
+    }
+
+    function viewContent(id) {
+        fetch(`/data/deep-collection/content/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                document.getElementById('modalContentBody').textContent = data.content || '无内容';
+                document.getElementById('contentModal').classList.remove('hidden');
+                document.getElementById('contentModal').classList.add('flex');
+            } else {
+                alert('获取内容失败');
+            }
+        });
+    }
+
+    function editContent(id) {
+        fetch(`/data/deep-collection/content/${id}`)
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                document.getElementById('editId').value = id;
+                document.getElementById('editContentBody').value = data.content || '';
+                document.getElementById('editModal').classList.remove('hidden');
+                document.getElementById('editModal').classList.add('flex');
+            } else {
+                alert('获取内容失败');
+            }
+        });
+    }
+
+    function saveEdit() {
+        const id = document.getElementById('editId').value;
+        const content = document.getElementById('editContentBody').value;
+        
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('content', content);
+        
+        fetch("{{ url_for('data.edit_deep_collection') }}", {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('保存成功');
+                closeEditModal();
+                location.reload();
+            } else {
+                alert('保存失败: ' + (data.message || '未知错误'));
+            }
+        });
+    }
+
+    function closeContentModal() {
+        document.getElementById('contentModal').classList.add('hidden');
+        document.getElementById('contentModal').classList.remove('flex');
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').classList.add('hidden');
+        document.getElementById('editModal').classList.remove('flex');
+    }
+</script>
+{% endblock %}

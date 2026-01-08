@@ -1,0 +1,887 @@
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>
+   AI智能政企瞭望舆情数据采集与分析系统 - 登录
+  </title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://res.gemcoder.com/js/reload.js">
+  </script>
+  <script src="https://cdn.tailwindcss.com">
+  </script>
+  <!-- 引入 Font Awesome -->
+  <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+   /* 科技风背景和沉浸式设计 */
+        body {
+            background-color: #0a0a1a; /* 深蓝色背景 */
+            color: #e0e7ff; /* 浅蓝色文字 */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* 自定义滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        /* 登录卡片样式增强 */
+        .login-card {
+            background: rgba(17, 24, 39, 0.8); /* 深色半透明背景 */
+            backdrop-filter: blur(10px); /* 增加模糊效果 */
+            border: 1px solid rgba(79, 70, 229, 0.5); /* 科技感边框 */
+            box-shadow: 0 0 30px rgba(79, 70, 229, 0.4); /* 科技光晕 */
+        }
+        /* 按钮悬停效果 */
+        .btn-primary:hover {
+            background-color: #4338ca;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.8);
+        }
+  </style>
+ </head>
+ <body class="min-h-screen flex items-center justify-center p-4">
+  <!-- [MODULE] Login_LoginContainer -->
+  <div class="w-full max-w-md" id="login-container">
+   <!-- [MODULE] Login_LoginCard -->
+   <div class="login-card p-8 md:p-10 rounded-xl transition duration-300">
+    <!-- [MODULE] Login_Header -->
+    <div class="text-center mb-8">
+<h1 class="text-3xl font-bold text-indigo-400 mb-2">
+<i class="fas fa-satellite-dish mr-2 text-indigo-500">
+</i>
+政企瞭望
+</h1>
+<p class="text-sm text-gray-400">
+AI智能舆情数据采集与分析系统
+</p>
+    </div>
+    <!-- [/MODULE] Login_Header -->
+    <!-- [MODULE] Login_Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+     <!-- 用户名输入 -->
+     <div class="mb-6">
+      <label class="block text-sm font-medium mb-2 text-gray-300" for="username">
+       <i class="fas fa-user mr-2 text-indigo-400">
+       </i>
+       用户名
+      </label>
+      <input class="w-full px-4 py-3 bg-gray-800 border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-white placeholder-gray-500 transition duration-200" id="username" name="username" placeholder="请输入用户名" required="" type="text">
+     </div>
+     <!-- 密码输入 -->
+     <div class="mb-8">
+      <label class="block text-sm font-medium mb-2 text-gray-300" for="password">
+       <i class="fas fa-lock mr-2 text-indigo-400">
+       </i>
+       密 码
+      </label>
+      <input class="w-full px-4 py-3 bg-gray-800 border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 text-white placeholder-gray-500 transition duration-200" id="password" name="password" placeholder="请输入密码" required="" type="password">
+     </div>
+     <!-- 登录按钮 -->
+     <button class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition duration-300 ease-in-out transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50 flex items-center justify-center btn-primary" id="loginButton" type="submit">
+      <i class="fas fa-sign-in-alt mr-2">
+      </i>
+      <span>
+       登 录
+      </span>
+     </button>
+    </form>
+    <!-- [/MODULE] Login_Form -->
+    <!-- [MODULE] Login_Footer -->
+    <div class="mt-6 text-center text-sm text-gray-500">
+     <a class="hover:text-indigo-400 transition duration-200" href="javascript:void(0);">
+      忘记密码?
+     </a>
+     <span class="mx-2">
+      |
+     </span>
+     <a class="hover:text-indigo-400 transition duration-200" href="javascript:void(0);">
+      注册账号
+     </a>
+    </div>
+    <!-- [/MODULE] Login_Footer -->
+   </div>
+   <!-- [/MODULE] Login_LoginCard -->
+  </div>
+  <!-- [/MODULE] Login_LoginContainer -->
+  <!-- 模拟后台主页结构 (仅用于展示导航和布局，实际切换逻辑在JS中) -->
+  <div class="hidden w-full h-screen flex bg-[#0a0a1a] text-white" id="app-layout">
+   <!-- [MODULE] MainLayout_Sidebar -->
+   <aside class="w-64 bg-gray-900/80 border-r border-indigo-900/50 p-4 flex flex-col transition-all duration-300" id="sidebar">
+    <div class="text-2xl font-bold text-indigo-400 mb-8 border-b border-indigo-700 pb-3">
+     <i class="fas fa-chart-line mr-2">
+     </i>
+     瞭望台
+    </div>
+    <nav class="flex-grow space-y-2">
+     <!-- 导航项 -->
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200 active-nav" data-page="dashboard" href="javascript:void(0);">
+      <i class="fas fa-tachometer-alt w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       后台主页
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="collection" href="javascript:void(0);">
+      <i class="fas fa-database w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       采集管理
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="crawler" href="javascript:void(0);">
+      <i class="fas fa-spider w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       爬虫管理
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="data" href="javascript:void(0);">
+      <i class="fas fa-table w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       数据管理
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="deep-crawl" href="javascript:void(0);">
+      <i class="fas fa-search-plus w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       深采管理
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="ai-model" href="javascript:void(0);">
+      <i class="fas fa-brain w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       AI模型管理
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="ai-report" href="javascript:void(0);">
+      <i class="fas fa-file-alt w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       AI分析与报告
+      </span>
+     </a>
+     <a class="nav-item flex items-center p-3 rounded-lg text-gray-300 hover:bg-indigo-700/50 hover:text-white transition duration-200" data-page="ai-screen" href="javascript:void(0);">
+      <i class="fas fa-desktop w-5 mr-3 text-indigo-400">
+      </i>
+      <span class="text-sm font-medium">
+       AI数智大屏
+      </span>
+     </a>
+    </nav>
+    <!-- 底部信息/设置 -->
+    <div class="mt-auto pt-4 border-t border-indigo-800">
+     <div class="flex items-center p-2 rounded-lg hover:bg-gray-800 transition cursor-pointer">
+      <img alt="User Avatar" class="w-8 h-8 rounded-full object-cover mr-3 border border-indigo-500" src="https://design.gemcoder.com/api/searchImage?query=user avatar, simple, dark background, professional style&amp;width=40&amp;height=40">
+      <div>
+       <p class="text-sm font-semibold">
+        Admin
+       </p>
+       <p class="text-xs text-gray-500">
+        System Operator
+       </p>
+      </div>
+     </div>
+    </div>
+   </aside>
+   <!-- [/MODULE] MainLayout_Sidebar -->
+   <!-- [MODULE] MainLayout_Content -->
+   <main class="flex-1 flex flex-col overflow-hidden">
+    <!-- 顶部导航栏 -->
+    <header class="p-4 bg-gray-900/70 border-b border-indigo-900/50 flex justify-between items-center shadow-lg">
+     <h2 class="text-xl font-semibold text-white" id="page-title">
+      后台主页
+     </h2>
+     <button class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition flex items-center text-sm" id="logoutButton">
+      <i class="fas fa-sign-out-alt mr-2">
+      </i>
+      退出登录
+     </button>
+    </header>
+    <!-- 内容区域 -->
+    <div class="flex-1 overflow-y-auto p-6 md:p-8" id="content-area">
+     <!-- 页面内容容器 -->
+     <div class="space-y-8" id="page-container">
+      <!-- [MODULE] Dashboard_Page -->
+      <div class="page-content" id="dashboard-page">
+       <!-- [MODULE] Dashboard_Header_Actions -->
+       <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pb-4 border-b border-indigo-800">
+        <h3 class="text-2xl font-bold text-indigo-300">
+         系统运行状态概览
+        </h3>
+        <div class="mt-3 md:mt-0 flex space-x-3">
+         <button class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center text-sm shadow-md">
+          <i class="fas fa-file-export mr-2">
+          </i>
+          导出报告
+         </button>
+         <button class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center text-sm shadow-md">
+          <i class="fas fa-plus mr-2">
+          </i>
+          添加任务
+         </button>
+        </div>
+       </div>
+       <!-- [/MODULE] Dashboard_Header_Actions -->
+       <!-- [MODULE] Dashboard_StatsCards -->
+       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- 总数据量 -->
+        <div class="p-5 bg-gray-800/70 rounded-xl border border-indigo-700/50 shadow-lg hover:shadow-indigo-500/30 transition duration-300">
+         <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-gray-400 uppercase">
+           总数据量
+          </p>
+          <i class="fas fa-database text-3xl text-indigo-400">
+          </i>
+         </div>
+         <p class="text-4xl font-extrabold mt-2 text-white" id="stat-total-data">
+          --
+         </p>
+         <p class="text-xs text-green-400 mt-1">
+          +12.5% (24h)
+         </p>
+        </div>
+        <!-- 总爬虫量 -->
+        <div class="p-5 bg-gray-800/70 rounded-xl border border-indigo-700/50 shadow-lg hover:shadow-indigo-500/30 transition duration-300">
+         <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-gray-400 uppercase">
+           总爬虫量
+          </p>
+          <i class="fas fa-spider text-3xl text-indigo-400">
+          </i>
+         </div>
+         <p class="text-4xl font-extrabold mt-2 text-white" id="stat-total-crawlers">
+          --
+         </p>
+         <p class="text-xs text-red-400 mt-1">
+          -3.1% (24h)
+         </p>
+        </div>
+        <!-- AI引擎状态 -->
+        <div class="p-5 bg-gray-800/70 rounded-xl border border-indigo-700/50 shadow-lg hover:shadow-indigo-500/30 transition duration-300">
+         <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-gray-400 uppercase">
+           AI引擎状态
+          </p>
+          <i class="fas fa-robot text-3xl text-yellow-400" id="ai-status-icon">
+          </i>
+         </div>
+         <p class="text-4xl font-extrabold mt-2 text-white" id="stat-ai-status">
+          运行中
+         </p>
+         <p class="text-xs text-gray-400 mt-1">
+          模型版本 V2.1
+         </p>
+        </div>
+        <!-- 网络状态 -->
+        <div class="p-5 bg-gray-800/70 rounded-xl border border-indigo-700/50 shadow-lg hover:shadow-indigo-500/30 transition duration-300">
+         <div class="flex items-center justify-between">
+          <p class="text-sm font-medium text-gray-400 uppercase">
+           网络状态
+          </p>
+          <i class="fas fa-globe text-3xl text-green-400" id="network-status-icon">
+          </i>
+         </div>
+         <p class="text-4xl font-extrabold mt-2 text-white" id="stat-network-status">
+          稳定
+         </p>
+         <p class="text-xs text-gray-400 mt-1">
+          延迟: 50ms
+         </p>
+        </div>
+       </div>
+       <!-- [/MODULE] Dashboard_StatsCards -->
+       <!-- [MODULE] Dashboard_Charts -->
+       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 左侧：数据趋势图 -->
+        <div class="lg:col-span-2 bg-gray-900/70 p-6 rounded-xl border border-indigo-700/50 shadow-xl">
+         <h4 class="text-lg font-semibold mb-4 text-indigo-300 border-b border-indigo-900 pb-2">
+          每日数据采集趋势 (近7天)
+         </h4>
+         <!-- ECharts 容器 -->
+         <div id="chart-data-trend" style="width: 100%; height: 350px;">
+         </div>
+        </div>
+        <!-- 右侧：系统状态/AI引擎 -->
+        <div class="bg-gray-900/70 p-6 rounded-xl border border-indigo-700/50 shadow-xl flex flex-col">
+         <h4 class="text-lg font-semibold mb-4 text-indigo-300 border-b border-indigo-900 pb-2">
+          AI引擎任务分布
+         </h4>
+         <!-- ECharts 容器 -->
+         <div id="chart-ai-distribution" style="flex-grow: 1; min-height: 250px;">
+         </div>
+         <p class="text-xs text-gray-500 mt-3 text-center">
+          AI分析任务的资源占用比例
+         </p>
+        </div>
+       </div>
+       <!-- [/MODULE] Dashboard_Charts -->
+       <!-- [MODULE] Dashboard_NextSteps -->
+       <div class="mt-8 bg-gray-900/70 p-6 rounded-xl border border-yellow-600/50 shadow-xl">
+        <h4 class="text-xl font-bold mb-4 text-yellow-400 flex items-center">
+         <i class="fas fa-lightbulb mr-2">
+         </i>
+         下一步系统规划 (待实现)
+        </h4>
+        <ul class="list-disc list-inside text-gray-300 space-y-2 ml-4">
+         <li>
+          <span class="text-yellow-300">
+           [采集管理]
+          </span>
+          完善数据源配置界面，支持定时任务设置。
+         </li>
+         <li>
+          <span class="text-yellow-300">
+           [爬虫管理]
+          </span>
+          实现爬虫运行日志实时查看和错误告警机制。
+         </li>
+         <li>
+          <span class="text-yellow-300">
+           [AI分析]
+          </span>
+          引入新的政务舆情分析模型，提升敏感信息识别准确率。
+         </li>
+         <li>
+          <span class="text-yellow-300">
+           [系统状态]
+          </span>
+          增加资源监控模块（CPU/内存使用率）。
+         </li>
+        </ul>
+       </div>
+       <!-- [/MODULE] Dashboard_NextSteps -->
+      </div>
+      <!-- [/MODULE] Dashboard_Page -->
+      <!-- 其他页面占位 -->
+      <div class="page-content hidden" id="collection-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        采集管理
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于管理数据源和采集任务的配置。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：数据源列表、新增/编辑采集任务、任务调度设置）
+        </p>
+       </div>
+      </div>
+      <div class="page-content hidden" id="crawler-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        爬虫管理
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于管理和监控各个爬虫实例的运行状态。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：爬虫实例列表、启动/停止/重启、运行日志查看）
+        </p>
+       </div>
+      </div>
+      <div class="page-content hidden" id="data-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        数据管理
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于数据的查询、筛选、导出和清洗。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：数据表结构展示、高级查询、数据脱敏/删除功能）
+        </p>
+       </div>
+      </div>
+      <div class="page-content hidden" id="deep-crawl-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        深采管理
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于管理需要深度挖掘和关联分析的数据任务。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：深度关联分析任务配置、结果可视化）
+        </p>
+       </div>
+      </div>
+      <div class="page-content hidden" id="ai-model-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        AI模型管理
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于管理和部署不同的AI分析模型。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：模型列表、模型训练/微调接口、模型版本控制）
+        </p>
+       </div>
+      </div>
+      <div class="page-content hidden" id="ai-report-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        AI分析与报告管理
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于查看AI生成的分析报告和舆情摘要。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：报告列表、报告详情页、报告生成历史）
+        </p>
+       </div>
+      </div>
+      <div class="page-content hidden" id="ai-screen-page">
+       <h3 class="text-3xl text-indigo-400 mb-6">
+        AI数智大屏
+       </h3>
+       <div class="p-8 bg-gray-900/70 rounded-xl border border-indigo-700/50">
+        <p class="text-lg">
+         此区域用于展示全景、高亮的数据可视化大屏。
+        </p>
+        <p class="text-sm text-gray-500 mt-2">
+         （待实现：全屏模式优化、实时数据流展示）
+        </p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+   <!-- [/MODULE] MainLayout_Content -->
+  </div>
+  <!-- 引入 ECharts -->
+  <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js">
+  </script>
+  <!-- [JSMOD] Login_Logic -->
+  <script id="login-js">
+   /**
+     * 登录逻辑处理
+     */
+function handleLogin(event) {
+  event.preventDefault();
+  var username = document.getElementById('username').value;
+  var password = document.getElementById('password').value;
+  var loginContainer = document.getElementById('login-container');
+  var appLayout = document.getElementById('app-layout');
+  var loginButton = document.getElementById('loginButton');
+  // 模拟登录请求
+  loginButton.disabled = true;
+  loginButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> 正在验证...';
+  console.log("\u5C1D\u8BD5\u767B\u5F55: \u7528\u6237\u540D=".concat(username, ", \u5BC6\u7801=").concat(password));
+  setTimeout(function () {
+    if (username === "admin" && password === "123456") {
+      // 登录成功
+      loginContainer.style.display = 'none';
+      appLayout.classList.remove('hidden');
+
+      // 初始化后台界面
+      initializeDashboard();
+      setupNavigation();
+      console.log("登录成功，进入后台系统。");
+    } else {
+      // 登录失败
+      alert("登录失败：用户名或密码错误！(测试账号: admin/123456)");
+      loginButton.disabled = false;
+      loginButton.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i> <span>登 录</span>';
+    }
+  }, 1500);
+}
+  </script>
+  <!-- [/JSMOD] Login_Logic -->
+  <!-- [JSMOD] Dashboard_Logic -->
+  <script id="dashboard-js">
+   function _createForOfIteratorHelper(o, allowArrayLike) {
+  var it = typeof Symbol !== "undefined" && o[Symbol.iterator] || o["@@iterator"];
+  if (!it) {
+    if (Array.isArray(o) || (it = _unsupportedIterableToArray(o)) || allowArrayLike && o && typeof o.length === "number") {
+      if (it) o = it;
+      var i = 0;
+      var F = function F() {};
+      return {
+        s: F,
+        n: function n() {
+          if (i >= o.length) return {
+            done: true
+          };
+          return {
+            done: false,
+            value: o[i++]
+          };
+        },
+        e: function e(_e) {
+          throw _e;
+        },
+        f: F
+      };
+    }
+    throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+  }
+  var normalCompletion = true,
+    didErr = false,
+    err;
+  return {
+    s: function s() {
+      it = it.call(o);
+    },
+    n: function n() {
+      var step = it.next();
+      normalCompletion = step.done;
+      return step;
+    },
+    e: function e(_e2) {
+      didErr = true;
+      err = _e2;
+    },
+    f: function f() {
+      try {
+        if (!normalCompletion && it.return != null) it.return();
+      } finally {
+        if (didErr) throw err;
+      }
+    }
+  };
+}
+function _unsupportedIterableToArray(o, minLen) {
+  if (!o) return;
+  if (typeof o === "string") return _arrayLikeToArray(o, minLen);
+  var n = Object.prototype.toString.call(o).slice(8, -1);
+  if (n === "Object" && o.constructor) n = o.constructor.name;
+  if (n === "Map" || n === "Set") return Array.from(o);
+  if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen);
+}
+function _arrayLikeToArray(arr, len) {
+  if (len == null || len > arr.length) len = arr.length;
+  for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i];
+  return arr2;
+}
+var trendChart = null;
+var aiDistChart = null;
+var resizeObserver = null;
+/**
+ * 初始化后台主页的图表和数据
+ */
+function initializeDashboard() {
+  // 1. 模拟数据填充
+  document.getElementById('stat-total-data').textContent = '1,234,567';
+  document.getElementById('stat-total-crawlers').textContent = '890';
+
+  // 2. 初始化图表
+  window.addEventListener('load', function () {
+    setupTrendChart();
+    setupAIDistributionChart();
+
+    // 3. 监听父容器尺寸变化
+    setupResizeObserver();
+  });
+}
+/**
+ * 设置数据趋势图 (折线图)
+ */
+function setupTrendChart() {
+  var chartDom = document.getElementById('chart-data-trend');
+  if (!chartDom) return;
+  trendChart = echarts.init(chartDom);
+  var option = {
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: 'rgba(30, 41, 59, 0.9)',
+      // slate-800 with opacity
+      borderColor: '#4f46e5',
+      textStyle: {
+        color: '#e0e7ff'
+      }
+    },
+    legend: {
+      data: ['采集量', '分析量'],
+      textStyle: {
+        color: '#9ca3af'
+      }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'category',
+      boundaryGap: false,
+      data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+      axisLine: {
+        lineStyle: {
+          color: '#374151'
+        }
+      },
+      axisLabel: {
+        color: '#9ca3af'
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLine: {
+        lineStyle: {
+          color: '#374151'
+        }
+      },
+      axisLabel: {
+        color: '#9ca3af'
+      },
+      splitLine: {
+        lineStyle: {
+          type: 'dashed',
+          color: '#374151'
+        }
+      }
+    },
+    series: [{
+      name: '采集量',
+      type: 'line',
+      smooth: true,
+      lineStyle: {
+        color: '#6366f1'
+      },
+      // Indigo-500
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+          offset: 0,
+          color: 'rgba(99, 102, 241, 0.3)'
+        }, {
+          offset: 1,
+          color: 'rgba(99, 102, 241, 0)'
+        }])
+      },
+      data: [120, 132, 101, 134, 90, 230, 210]
+    }, {
+      name: '分析量',
+      type: 'line',
+      smooth: true,
+      lineStyle: {
+        color: '#10b981'
+      },
+      // Emerald-500
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{
+          offset: 0,
+          color: 'rgba(16, 185, 129, 0.3)'
+        }, {
+          offset: 1,
+          color: 'rgba(16, 185, 129, 0)'
+        }])
+      },
+      data: [220, 182, 191, 234, 290, 330, 310]
+    }]
+  };
+  trendChart.setOption(option);
+}
+/**
+ * 设置AI任务分布图 (饼图)
+ */
+function setupAIDistributionChart() {
+  var chartDom = document.getElementById('chart-ai-distribution');
+  if (!chartDom) return;
+  aiDistChart = echarts.init(chartDom);
+  var option = {
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(30, 41, 59, 0.9)',
+      borderColor: '#4f46e5',
+      textStyle: {
+        color: '#e0e7ff'
+      }
+    },
+    legend: {
+      orient: 'vertical',
+      left: 'left',
+      textStyle: {
+        color: '#9ca3af'
+      }
+    },
+    series: [{
+      name: 'AI任务分布',
+      type: 'pie',
+      radius: ['40%', '70%'],
+      avoidLabelOverlap: true,
+      itemStyle: {
+        borderRadius: 10,
+        borderColor: '#0a0a1a',
+        borderWidth: 2
+      },
+      label: {
+        show: false,
+        position: 'center'
+      },
+      emphasis: {
+        label: {
+          show: true,
+          fontSize: '16',
+          fontWeight: 'bold'
+        }
+      },
+      data: [{
+        value: 450,
+        name: '舆情分类',
+        itemStyle: {
+          color: '#6366f1'
+        }
+      },
+      // Indigo
+      {
+        value: 300,
+        name: '情感分析',
+        itemStyle: {
+          color: '#f59e0b'
+        }
+      },
+      // Amber
+      {
+        value: 150,
+        name: '实体抽取',
+        itemStyle: {
+          color: '#ef4444'
+        }
+      },
+      // Red
+      {
+        value: 100,
+        name: '摘要生成',
+        itemStyle: {
+          color: '#10b981'
+        }
+      } // Emerald
+      ]
+    }]
+  };
+  aiDistChart.setOption(option);
+}
+/**
+ * 监听父容器尺寸变化并调用 ECharts resize
+ */
+function setupResizeObserver() {
+  var contentArea = document.getElementById('content-area');
+  if (!contentArea || !trendChart || !aiDistChart) return;
+  // 确保图表容器的父元素是可见的
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+  }
+  resizeObserver = new ResizeObserver(function (entries) {
+    // 监听 content-area 的尺寸变化
+    var _iterator = _createForOfIteratorHelper(entries),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var entry = _step.value;
+        if (entry.target.id === 'content-area') {
+          var width = entry.contentRect.width;
+          // 粗略估算图表宽度，确保图表能自适应
+          var chartWidth = width > 1024 ? width / 2.5 : width / 1.2;
+          var chartHeight = 350; // 保持趋势图高度不变
+          // 重新计算并设置图表尺寸
+          if (trendChart) {
+            trendChart.resize({
+              width: 'auto',
+              height: chartHeight
+            });
+          }
+          if (aiDistChart) {
+            // 饼图容器高度自适应，宽度取父容器的一半或根据布局调整
+            aiDistChart.resize({
+              width: 'auto',
+              height: chartHeight * 0.75
+            });
+          }
+        }
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+  });
+  resizeObserver.observe(contentArea);
+}
+/**
+ * 切换页面时，确保图表被正确渲染和重绘
+ * @param {string} pageId - 要显示的页面ID
+ */
+function switchPage(pageId) {
+  document.querySelectorAll('.page-content').forEach(function (page) {
+    page.classList.add('hidden');
+  });
+  var targetPage = document.getElementById(pageId);
+  if (targetPage) {
+    targetPage.classList.remove('hidden');
+
+    // 仅在切换到仪表盘时重新初始化和resize图表
+    if (pageId === 'dashboard-page') {
+      // 确保图表容器可见后才resize
+      setTimeout(function () {
+        if (trendChart) trendChart.resize();
+        if (aiDistChart) aiDistChart.resize();
+      }, 100); // 稍微延迟确保DOM更新
+    }
+  }
+
+  // 更新标题
+  var navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(function (item) {
+    item.classList.remove('active-nav', 'bg-indigo-700/50', 'text-white');
+    item.classList.add('text-gray-300');
+    if (item.dataset.page === pageId.replace('-page', '')) {
+      item.classList.add('active-nav', 'bg-indigo-700/50', 'text-white');
+      item.classList.remove('text-gray-300');
+      document.getElementById('page-title').textContent = item.querySelector('span').textContent;
+    }
+  });
+}
+/**
+ * 设置导航栏点击事件
+ */
+function setupNavigation() {
+  document.querySelectorAll('.nav-item').forEach(function (item) {
+    item.addEventListener('click', function () {
+      var page = this.dataset.page;
+      switchPage(page + '-page');
+    });
+  });
+  // 登出按钮
+  document.getElementById('logoutButton').addEventListener('click', function () {
+    if (confirm("确定要退出系统吗？")) {
+      document.getElementById('app-layout').classList.add('hidden');
+      document.getElementById('login-container').style.display = 'block';
+      // 清理图表观察者
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+      trendChart = null;
+      aiDistChart = null;
+      console.log("用户已登出。");
+    }
+  });
+
+  // 默认显示仪表盘
+  switchPage('dashboard-page');
+}
+  </script>
+  <!-- [/JSMOD] Dashboard_Logic -->
+<script>
+// 确保在DOM加载完成后执行初始化
+document.addEventListener('DOMContentLoaded', function () {
+  // 登录界面默认可见，后台隐藏
+  document.getElementById('app-layout').classList.add('hidden');
+  document.getElementById('login-container').style.display = 'block';
+});
+</script>
+ 
+
+</body></html>

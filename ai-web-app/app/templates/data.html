@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% set active_page = "data" %}
+
+{% block title %}数据管理{% endblock %}
+
+{% block styles %}
+<style>
+    .pagination-link { padding: 0.5rem 1rem; border: 1px solid rgba(30, 144, 255, 0.3); border-radius: 0.375rem; color: #9ca3af; transition: all 0.2s; }
+    .pagination-link:hover, .pagination-link.active { background-color: rgba(30, 144, 255, 0.2); color: #fff; border-color: rgba(30, 144, 255, 0.6); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-cyan-400">数据管理</h1>
+    </div>
+
+    <!-- 搜索区 -->
+    <div class="tech-panel p-5 rounded-xl">
+      <form method="GET" action="{{ url_for('data.list_data') }}" class="flex gap-3">
+        <input name="q" value="{{ keyword }}" class="flex-1 px-4 py-2 bg-gray-800 border border-blue-700 rounded text-white focus:outline-none focus:border-cyan-400" placeholder="请输入标题、摘要或来源进行模糊搜索...">
+        <button type="submit" class="px-6 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500 transition-colors">
+          <i class="fas fa-search mr-2"></i>搜索
+        </button>
+        {% if keyword %}
+        <a href="{{ url_for('data.list_data') }}" class="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-600 transition-colors flex items-center">
+            重置
+        </a>
+        {% endif %}
+      </form>
+    </div>
+
+    <!-- 批量操作区 -->
+    <div class="flex gap-3">
+      <button onclick="batchDelete()" class="px-4 py-2 bg-red-900 text-red-200 border border-red-700 rounded hover:bg-red-800 transition-colors text-sm">
+        <i class="fas fa-trash-alt mr-2"></i>批量删除
+      </button>
+      <button onclick="batchAIDeep()" class="px-4 py-2 bg-purple-900 text-purple-200 border border-purple-700 rounded hover:bg-purple-800 transition-colors text-sm">
+        <i class="fas fa-brain mr-2"></i>批量AI深度采集
+      </button>
+    </div>
+
+    <!-- 数据列表 -->
+    <div class="tech-panel p-5 rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-gray-400 border-b border-blue-900 text-sm">
+              <th class="p-3 w-10">
+                <input type="checkbox" onchange="toggleAll(this)" class="rounded bg-gray-800 border-blue-700 text-cyan-400 focus:ring-0">
+              </th>
+              <th class="p-3 w-16">ID</th>
+              <th class="p-3 w-1/4">标题</th>
+              <th class="p-3">摘要</th>
+              <th class="p-3 w-24">来源</th>
+              <th class="p-3 w-24 text-center">状态</th>
+              <th class="p-3 w-40">创建时间</th>
+              <th class="p-3 w-48 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm">
+            {% if results %}
+            {% for item in results %}
+            <tr class="border-b border-blue-900 hover:bg-gray-800 transition-colors group">
+              <td class="p-3">
+                <input type="checkbox" value="{{ item.id }}" class="data-checkbox rounded bg-gray-800 border-blue-700 text-cyan-400 focus:ring-0">
+              </td>
+              <td class="p-3 font-mono text-gray-400">{{ item.id }}</td>
+              <td class="p-3">
+                <a href="{{ item.url }}" target="_blank" class="font-medium text-cyan-400 hover:underline truncate block max-w-xs" title="{{ item.title }}">
+                  {{ item.title }}
+                </a>
+              </td>
+              <td class="p-3 text-gray-300">
+                <div class="line-clamp-2 text-xs" title="{{ item.abstract }}">{{ item.abstract }}</div>
+              </td>
+              <td class="p-3 text-gray-300">{{ item.source }}</td>
+              <td class="p-3 text-center">
+                  {% if item.is_deep_collected %}
+                  <span class="px-2 py-0.5 bg-green-900/50 text-green-400 text-xs rounded border border-green-800 cursor-pointer" onclick="viewDeepCollection('{{ item.id }}')">
+                      <i class="fas fa-check-circle mr-1"></i>已采集
+                  </span>
+                  {% else %}
+                  <span class="text-gray-500 text-xs">-</span>
+                  {% endif %}
+              </td>
+              <td class="p-3 text-gray-400 font-mono text-xs">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td class="p-3">
+                <div class="flex items-center justify-center gap-2">
+                   <button onclick="aiDeep('{{ item.id }}')" class="px-2 py-1 bg-purple-900/50 text-purple-300 text-xs rounded border border-purple-800 hover:bg-purple-900 transition-colors">
+                    AI深度采集
+                  </button>
+                  <form method="POST" action="{{ url_for('data.delete_data') }}" class="inline" onsubmit="return confirm('确定要删除这条数据吗？');">
+                    <input type="hidden" name="id" value="{{ item.id }}">
+                    <button type="submit" class="px-2 py-1 bg-red-900/50 text-red-300 text-xs rounded border border-red-800 hover:bg-red-900 transition-colors">
+                      删除
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+            {% else %}
+            <tr>
+              <td colspan="8" class="p-8 text-center text-gray-500">
+                暂无数据，请先进行采集保存。
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 分页 -->
+      {% if pagination.pages > 1 %}
+      <div class="flex justify-center mt-6 gap-2">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('data.list_data', page=pagination.prev_num, q=keyword) }}" class="pagination-link">上一页</a>
+        {% endif %}
+        
+        <span class="pagination-link active">{{ pagination.page }} / {{ pagination.pages }}</span>
+        
+        {% if pagination.has_next %}
+        <a href="{{ url_for('data.list_data', page=pagination.next_num, q=keyword) }}" class="pagination-link">下一页</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+</div>
+
+<!-- Deep Collection Modal -->
+<div id="deepModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 backdrop-blur-sm">
+    <div class="bg-[#0f2238] border border-blue-500/30 rounded-xl p-6 w-full max-w-lg shadow-2xl transform transition-all scale-100">
+        <h3 class="text-xl font-bold text-cyan-400 mb-4 flex items-center">
+            <i class="fas fa-brain mr-2"></i>AI深度采集
+        </h3>
+        <div class="space-y-4">
+            <div class="flex justify-between text-sm text-gray-400 mb-1">
+                <span id="deepStatusText">准备中...</span>
+                <span id="deepStatusPercent">0%</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-2.5 overflow-hidden">
+                <div id="deepProgressBar" class="bg-cyan-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="deepResult" class="hidden mt-4 p-4 bg-gray-800 rounded text-sm text-gray-300 max-h-60 overflow-y-auto border border-gray-700">
+                <!-- Result preview -->
+            </div>
+        </div>
+        <div class="mt-6 flex justify-end gap-3">
+            <button onclick="closeDeepModal()" class="px-4 py-2 text-gray-400 hover:text-white transition">关闭</button>
+            <a id="viewDeepLink" href="#" class="hidden px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded transition shadow-lg shadow-cyan-500/30">查看详情</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleAll(source) {
+      const checkboxes = document.querySelectorAll('.data-checkbox');
+      checkboxes.forEach(cb => cb.checked = source.checked);
+    }
+
+    function getSelectedIds() {
+      const checkboxes = document.querySelectorAll('.data-checkbox:checked');
+      return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    function batchDelete() {
+      const ids = getSelectedIds();
+      if (ids.length === 0) {
+        alert('请至少选择一项数据');
+        return;
+      }
+      if (!confirm(`确定要删除选中的 ${ids.length} 条数据吗？`)) return;
+
+      const formData = new FormData();
+      formData.append('ids', ids.join(','));
+
+      fetch("{{ url_for('data.batch_delete_data') }}", {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          window.location.reload();
+        } else {
+          alert('删除失败');
+        }
+      })
+      .catch(error => console.error('Error:', error));
+    }
+
+    let pollInterval;
+
+    function aiDeep(id) {
+        const modal = document.getElementById('deepModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        
+        document.getElementById('deepStatusText').textContent = '正在启动采集任务...';
+        document.getElementById('deepProgressBar').style.width = '10%';
+        document.getElementById('deepStatusPercent').textContent = '10%';
+        document.getElementById('deepResult').classList.add('hidden');
+        document.getElementById('viewDeepLink').classList.add('hidden');
+
+        // Start API
+        fetch("{{ url_for('data.ai_deep_collection') }}", {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({id: id})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                pollStatus(id);
+            } else {
+                alert('启动失败: ' + data.message);
+                closeDeepModal();
+            }
+        })
+        .catch(err => {
+            alert('请求错误');
+            closeDeepModal();
+        });
+    }
+
+    function pollStatus(id) {
+        let progress = 10;
+        pollInterval = setInterval(() => {
+            fetch(`/data/deep-status/${id}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'processing') {
+                    if (progress < 90) progress += 5;
+                    updateProgress(progress, '采集进行中...');
+                } else if (data.status === 'completed') {
+                    clearInterval(pollInterval);
+                    updateProgress(100, '采集完成！');
+                    document.getElementById('deepResult').innerHTML = '<div class="font-bold text-green-400 mb-2">采集成功</div>' + (data.content_preview || '内容已保存');
+                    document.getElementById('deepResult').classList.remove('hidden');
+                    document.getElementById('viewDeepLink').href = "{{ url_for('data.list_deep_collection') }}"; // Link to deep collection module
+                    document.getElementById('viewDeepLink').classList.remove('hidden');
+                    // Reload page after a delay to update status icon? Or just let user click view.
+                    setTimeout(() => location.reload(), 2000); 
+                } else if (data.status === 'failed') {
+                    clearInterval(pollInterval);
+                    updateProgress(100, '采集失败');
+                    document.getElementById('deepProgressBar').classList.remove('bg-cyan-400');
+                    document.getElementById('deepProgressBar').classList.add('bg-red-500');
+                    document.getElementById('deepResult').innerHTML = '<div class="font-bold text-red-400 mb-2">错误信息</div>' + data.error;
+                    document.getElementById('deepResult').classList.remove('hidden');
+                }
+            });
+        }, 1000);
+    }
+
+    function updateProgress(percent, text) {
+        document.getElementById('deepProgressBar').style.width = percent + '%';
+        document.getElementById('deepStatusPercent').textContent = percent + '%';
+        document.getElementById('deepStatusText').textContent = text;
+    }
+
+    function closeDeepModal() {
+        document.getElementById('deepModal').classList.add('hidden');
+        document.getElementById('deepModal').classList.remove('flex');
+        if (pollInterval) clearInterval(pollInterval);
+    }
+
+    function batchAIDeep() {
+      const ids = getSelectedIds();
+      if (ids.length === 0) {
+        alert('请至少选择一项数据');
+        return;
+      }
+      
+      if(!confirm(`确定要对选中的 ${ids.length} 条数据进行AI深度采集吗？这将花费一些时间。`)) return;
+
+      fetch("{{ url_for('data.batch_ai_deep_collection') }}", {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ids: ids})
+      })
+      .then(res => res.json())
+      .then(data => {
+          if(data.success) {
+              alert(data.message);
+              location.reload();
+          } else {
+              alert(data.message);
+          }
+      });
+    }
+
+    function viewDeepCollection(id) {
+        window.location.href = "{{ url_for('data.list_deep_collection') }}?source_id=" + id;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% set active_page = "dashboard" %}
+
+{% block title %}AI智能政企瞭望舆情数据采集与分析系统 - 后台管理{% endblock %}
+
+{% block styles %}
+<style>
+    .chart-container { height: 300px; width: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="home-page" class="space-y-8">
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="tech-panel p-5 rounded-xl transition duration-300 hover:shadow-blue-500/50">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-sm text-gray-400 uppercase font-semibold">总数据量</p>
+                <i class="fas fa-database text-3xl text-blue-400"></i>
+            </div>
+            <div class="text-4xl font-extrabold text-white">{{ total_data_count }}</div>
+            <p class="text-xs text-green-400 mt-1">实时更新</p>
+        </div>
+        <div class="tech-panel p-5 rounded-xl transition duration-300 hover:shadow-blue-500/50">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-sm text-gray-400 uppercase font-semibold">总爬虫量</p>
+                <i class="fas fa-spider text-3xl text-cyan-400"></i>
+            </div>
+            <div class="text-4xl font-extrabold text-white">{{ total_crawlers }}</div>
+            <p class="text-xs text-yellow-400 mt-1">活跃源</p>
+        </div>
+        <div class="tech-panel p-5 rounded-xl transition duration-300 hover:shadow-blue-500/50">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-sm text-gray-400 uppercase font-semibold">AI引擎状态</p>
+                <i class="fas fa-robot text-3xl text-purple-400"></i>
+            </div>
+            <div class="text-4xl font-extrabold text-white">{{ ai_status }}</div>
+            <p class="text-xs text-green-400 mt-1">响应正常</p>
+        </div>
+        <div class="tech-panel p-5 rounded-xl transition duration-300 hover:shadow-blue-500/50">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-sm text-gray-400 uppercase font-semibold">系统资源</p>
+                <i class="fas fa-server text-3xl text-green-400"></i>
+            </div>
+            <div class="text-sm text-white">
+                <div class="flex justify-between mb-1">
+                    <span>CPU</span>
+                    <span id="cpu-val">--%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2.5 mb-2">
+                    <div id="cpu-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between mb-1">
+                    <span>Mem</span>
+                    <span id="mem-val">--%</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2.5">
+                    <div id="mem-bar" class="bg-green-600 h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Area -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="tech-panel p-5 rounded-xl">
+            <h3 class="text-lg font-bold text-cyan-400 mb-4">数据采集趋势</h3>
+            <div id="collectionChart" class="chart-container"></div>
+        </div>
+        <div class="tech-panel p-5 rounded-xl">
+            <h3 class="text-lg font-bold text-cyan-400 mb-4">数据来源分布</h3>
+            <div id="sourceChart" class="chart-container"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="chart-dates-data" type="application/json">
+    {{ chart_dates | tojson | safe }}
+</script>
+<script id="chart-counts-data" type="application/json">
+    {{ chart_counts | tojson | safe }}
+</script>
+<script id="source-distribution-data" type="application/json">
+    {{ source_distribution | tojson | safe }}
+</script>
+
+<script>
+    function whenEchartsReady(cb) {
+        if (window.echarts) return cb();
+        var tries = 0;
+        var timer = setInterval(function() {
+            if (window.echarts) {
+                clearInterval(timer);
+                cb();
+            } else if (++tries > 100) {
+                clearInterval(timer);
+                console.error('ECharts not available after waiting.');
+            }
+        }, 100);
+    }
+
+    function initDashboardCharts() {
+        var chartDates = JSON.parse(document.getElementById('chart-dates-data').textContent);
+        var chartCounts = JSON.parse(document.getElementById('chart-counts-data').textContent);
+        var sourceDistribution = JSON.parse(document.getElementById('source-distribution-data').textContent);
+
+        var collectionChart = echarts.init(document.getElementById('collectionChart'));
+        var areaStyle = {};
+        if (echarts.graphic && echarts.graphic.LinearGradient) {
+            areaStyle = {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                    { offset: 0, color: 'rgba(59, 130, 246, 0.5)' },
+                    { offset: 1, color: 'rgba(59, 130, 246, 0)' }
+                ])
+            };
+        }
+
+        var collectionOption = {
+            backgroundColor: 'transparent',
+            tooltip: { trigger: 'axis' },
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            xAxis: {
+                type: 'category',
+                data: chartDates,
+                axisLine: { lineStyle: { color: '#888' } },
+                axisLabel: { color: '#ccc' }
+            },
+            yAxis: {
+                type: 'value',
+                axisLine: { lineStyle: { color: '#888' } },
+                splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+                axisLabel: { color: '#ccc' }
+            },
+            series: [{
+                data: chartCounts,
+                type: 'line',
+                smooth: true,
+                itemStyle: { color: '#3b82f6' },
+                areaStyle: areaStyle
+            }]
+        };
+        collectionChart.setOption(collectionOption);
+
+        var sourceChart = echarts.init(document.getElementById('sourceChart'));
+        var sourceOption = {
+            backgroundColor: 'transparent',
+            tooltip: { trigger: 'item' },
+            legend: { top: '5%', left: 'center', textStyle: { color: '#ccc' } },
+            series: [{
+                name: 'Data Source',
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                itemStyle: {
+                    borderRadius: 10,
+                    borderColor: '#0a192f',
+                    borderWidth: 2
+                },
+                label: { show: false, position: 'center' },
+                emphasis: {
+                    label: { show: true, fontSize: 16, fontWeight: 'bold', color: '#fff' }
+                },
+                labelLine: { show: false },
+                data: sourceDistribution
+            }]
+        };
+        sourceChart.setOption(sourceOption);
+
+        window.addEventListener('resize', function() {
+            collectionChart.resize();
+            sourceChart.resize();
+        });
+
+        function updateSystemStats() {
+            fetch('/api/system-stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('cpu-val').textContent = data.cpu + '%';
+                    document.getElementById('cpu-bar').style.width = data.cpu + '%';
+                    document.getElementById('mem-val').textContent = data.memory.percent + '%';
+                    document.getElementById('mem-bar').style.width = data.memory.percent + '%';
+                })
+                .catch(err => console.error('Failed to fetch system stats:', err));
+        }
+        updateSystemStats();
+        setInterval(updateSystemStats, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        whenEchartsReady(initDashboardCharts);
+    });
+</script>
+{% endblock %}

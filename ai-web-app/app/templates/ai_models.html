@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% set active_page = "ai_models" %}
+
+{% block title %}AI模型管理 - AI智能政企瞭望{% endblock %}
+
+{% block styles %}
+<style>
+    .tech-card {
+        background: linear-gradient(145deg, rgba(16, 36, 61, 0.9), rgba(10, 25, 47, 0.9));
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        transition: all 0.3s ease;
+    }
+    .tech-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+        border-color: rgba(59, 130, 246, 0.8);
+    }
+    .modal-bg {
+        background-color: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+    }
+    /* Chat Bubble Styles */
+    .chat-bubble-user {
+        background-color: #1e40af;
+        border-radius: 18px 18px 0 18px;
+    }
+    .chat-bubble-ai {
+        background-color: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 18px 18px 18px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-cyan-400"><i class="fas fa-microchip mr-2"></i>AI模型服务接入</h1>
+        <button onclick="openModal('add')" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg shadow-lg shadow-cyan-500/30 transition duration-300 flex items-center">
+            <i class="fas fa-plus mr-2"></i>接入新模型
+        </button>
+    </div>
+
+    <!-- Model Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for model in models %}
+        <div class="tech-card rounded-xl p-6 relative group">
+            <div class="absolute top-4 right-4 text-gray-500 group-hover:text-cyan-400 transition-colors cursor-pointer" onclick='openEditModal("{{ model.id }}")'>
+                <i class="fas fa-cog"></i>
+            </div>
+            
+            <div class="flex items-center mb-4">
+                <div class="w-12 h-12 rounded-full bg-blue-900/50 flex items-center justify-center border border-blue-500/30">
+                    <i class="fas fa-robot text-2xl text-cyan-400"></i>
+                </div>
+                <div class="ml-4">
+                    <h3 class="font-bold text-lg text-white">{{ model.name }}</h3>
+                    <p class="text-xs text-gray-400">{{ model.model_name }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 mb-6">
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-400">API状态</span>
+                    <span class="text-green-400"><i class="fas fa-circle text-[8px] mr-1"></i>Active</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-400">Token消耗</span>
+                    <span class="text-cyan-300 font-mono">{{ "{:,}".format(model.total_tokens) }}</span>
+                </div>
+                <div class="text-xs text-gray-500 truncate" title="{{ model.api_url }}">
+                    URL: {{ model.api_url }}
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick='openTestModal("{{ model.id }}")' class="flex-1 py-2 bg-blue-600/20 hover:bg-blue-600/40 border border-blue-500/30 rounded text-blue-300 hover:text-white transition text-sm">
+                    <i class="fas fa-vial mr-2"></i>测试
+                </button>
+                <button onclick='deleteModel("{{ model.id }}")' class="px-3 py-2 bg-red-900/20 hover:bg-red-900/40 border border-red-500/30 rounded text-red-400 hover:text-red-300 transition">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="modelModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 opacity-0 transition-opacity duration-300">
+        <div class="bg-[#0f2238] border border-blue-500/30 rounded-xl p-6 w-full max-w-lg shadow-2xl transform scale-95 transition-transform duration-300" id="modelModalContent">
+            <h2 id="modalTitle" class="text-xl font-bold text-cyan-400 mb-4">接入新模型</h2>
+            <form id="modelForm" class="space-y-4">
+                <input type="hidden" id="modelId" name="id">
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">模型显示名称</label>
+                    <input type="text" id="name" name="name" class="w-full bg-[#050e1a] border border-blue-900 rounded px-3 py-2 text-white focus:border-cyan-400 focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">API URL (Base URL)</label>
+                    <input type="text" id="api_url" name="api_url" class="w-full bg-[#050e1a] border border-blue-900 rounded px-3 py-2 text-white focus:border-cyan-400 focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">API Key</label>
+                    <input type="password" id="api_key" name="api_key" class="w-full bg-[#050e1a] border border-blue-900 rounded px-3 py-2 text-white focus:border-cyan-400 focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">模型名称 (Model ID)</label>
+                    <input type="text" id="model_name" name="model_name" class="w-full bg-[#050e1a] border border-blue-900 rounded px-3 py-2 text-white focus:border-cyan-400 focus:outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-gray-400 text-sm mb-1">系统提示词 (System Prompt)</label>
+                    <textarea id="system_prompt" name="system_prompt" rows="3" class="w-full bg-[#050e1a] border border-blue-900 rounded px-3 py-2 text-white focus:border-cyan-400 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 mt-6">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-gray-400 hover:text-white transition">取消</button>
+                    <button type="submit" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded transition shadow-lg shadow-cyan-500/20">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Test Modal -->
+    <div id="testModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50">
+        <div class="bg-[#0f2238] border border-blue-500/30 rounded-xl w-full max-w-2xl h-[600px] flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-blue-900 flex justify-between items-center bg-[#0a192f] rounded-t-xl">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-900 flex items-center justify-center">
+                        <i class="fas fa-robot text-cyan-400"></i>
+                    </div>
+                    <h3 id="testModalTitle" class="font-bold text-white">模型测试</h3>
+                </div>
+                <button onclick="closeTestModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="chatArea" class="flex-1 overflow-y-auto p-4 space-y-4 bg-[#050e1a]">
+                <!-- Chat messages will appear here -->
+            </div>
+
+            <div class="p-4 bg-[#0a192f] border-t border-blue-900 rounded-b-xl">
+                <div class="flex gap-2">
+                    <input type="text" id="testInput" class="flex-1 bg-[#050e1a] border border-blue-900 rounded-lg px-4 py-2 text-white focus:border-cyan-400 focus:outline-none" placeholder="输入测试内容..." onkeypress="if(event.key === 'Enter') sendTestMessage()">
+                    <button onclick="sendTestMessage()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div id="tokenStats" class="text-xs text-gray-500 mt-2 text-right hidden">
+                    本次消耗: <span id="lastTokens" class="text-cyan-400">0</span> Tokens
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script id="models-data" type="application/json">
+        {{ models_data | tojson | safe }}
+    </script>
+
+    <script>
+        const modelsList = JSON.parse(document.getElementById('models-data').textContent);
+        const modelData = {};
+        modelsList.forEach(model => {
+            modelData[String(model.id)] = model;
+        });
+        let currentTestModelId = null;
+
+        function openModal(mode, data = null) {
+            const modal = document.getElementById('modelModal');
+            const content = document.getElementById('modelModalContent');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // Trigger reflow
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+
+            if (mode === 'add') {
+                document.getElementById('modalTitle').textContent = '接入新模型';
+                document.getElementById('modelForm').reset();
+                document.getElementById('modelId').value = '';
+                document.getElementById('modelForm').onsubmit = (e) => submitModel(e, 'add');
+            }
+        }
+
+        function openEditModal(id) {
+            const data = modelData[id];
+            openModal('edit');
+            document.getElementById('modalTitle').textContent = '编辑模型配置';
+            document.getElementById('modelId').value = data.id;
+            document.getElementById('name').value = data.name;
+            document.getElementById('api_url').value = data.api_url;
+            document.getElementById('api_key').value = data.api_key;
+            document.getElementById('model_name').value = data.model_name;
+            document.getElementById('system_prompt').value = data.system_prompt;
+            document.getElementById('modelForm').onsubmit = (e) => submitModel(e, 'update');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modelModal');
+            const content = document.getElementById('modelModalContent');
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        async function submitModel(e, mode) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const url = mode === 'add' ? '{{ url_for("ai.add_model") }}' : '{{ url_for("ai.update_model") }}';
+            
+            try {
+                const response = await fetch(url, { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert('操作失败: ' + result.message);
+                }
+            } catch (err) {
+                alert('系统错误');
+            }
+        }
+
+        async function deleteModel(id) {
+            if (!confirm('确定要删除该模型配置吗？')) return;
+            const formData = new FormData();
+            formData.append('id', id);
+            try {
+                const response = await fetch('{{ url_for("ai.delete_model") }}', { method: 'POST', body: formData });
+                const result = await response.json();
+                if (result.success) location.reload();
+                else alert(result.message);
+            } catch (err) {
+                alert('删除失败');
+            }
+        }
+
+        function openTestModal(id) {
+            const data = modelData[id];
+            currentTestModelId = id;
+            document.getElementById('testModalTitle').textContent = `测试: ${data.name}`;
+            document.getElementById('testModal').classList.remove('hidden');
+            document.getElementById('testModal').classList.add('flex');
+            document.getElementById('chatArea').innerHTML = `
+                <div class="flex justify-start">
+                    <div class="chat-bubble-ai p-3 max-w-[80%] text-gray-300 text-sm">
+                        您好！我是AI助手，请问有什么可以帮您？
+                    </div>
+                </div>`;
+            document.getElementById('tokenStats').classList.add('hidden');
+        }
+
+        function closeTestModal() {
+            document.getElementById('testModal').classList.add('hidden');
+            document.getElementById('testModal').classList.remove('flex');
+            currentTestModelId = null;
+        }
+
+        async function sendTestMessage() {
+            const input = document.getElementById('testInput');
+            const message = input.value.trim();
+            if (!message || !currentTestModelId) return;
+
+            // Add User Message
+            const chatArea = document.getElementById('chatArea');
+            chatArea.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="chat-bubble-user p-3 max-w-[80%] text-white text-sm">
+                        ${message}
+                    </div>
+                </div>`;
+            input.value = '';
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // Loading state
+            const loadingId = 'loading-' + Date.now();
+            chatArea.innerHTML += `
+                <div id="${loadingId}" class="flex justify-start">
+                    <div class="chat-bubble-ai p-3 text-gray-400 text-sm">
+                        <i class="fas fa-spinner fa-spin mr-2"></i>思考中...
+                    </div>
+                </div>`;
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            try {
+                const response = await fetch('{{ url_for("ai.test_model") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model_id: currentTestModelId, message: message })
+                });
+                const result = await response.json();
+                
+                document.getElementById(loadingId).remove();
+
+                if (result.success) {
+                    chatArea.innerHTML += `
+                        <div class="flex justify-start">
+                            <div class="chat-bubble-ai p-3 max-w-[80%] text-gray-300 text-sm">
+                                ${result.response}
+                            </div>
+                        </div>`;
+                    
+                    // Update stats
+                    document.getElementById('lastTokens').textContent = result.usage.total_tokens;
+                    document.getElementById('tokenStats').classList.remove('hidden');
+                } else {
+                    chatArea.innerHTML += `
+                        <div class="flex justify-start">
+                            <div class="chat-bubble-ai p-3 max-w-[80%] text-red-400 text-sm border-red-900">
+                                错误: ${result.message}
+                            </div>
+                        </div>`;
+                }
+            } catch (err) {
+                document.getElementById(loadingId).remove();
+                chatArea.innerHTML += `
+                    <div class="flex justify-start">
+                        <div class="chat-bubble-ai p-3 max-w-[80%] text-red-400 text-sm border-red-900">
+                            请求失败
+                        </div>
+                    </div>`;
+            }
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    </script>
+{% endblock %}
