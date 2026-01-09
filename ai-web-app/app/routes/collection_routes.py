@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, Response, jsonify
+from flask import Blueprint, render_template, request, Response, jsonify, stream_with_context
 from app import db
 from app.models.crawler_source import CrawlerSource
 from app.models.crawl_task import CrawlTask
@@ -87,7 +87,7 @@ def stream():
             }
             yield f"data: {json.dumps(info, ensure_ascii=False)}\n\n"
     hdrs = {'Cache-Control': 'no-cache', 'Connection': 'keep-alive'}
-    return Response(generate(), mimetype='text/event-stream', headers=hdrs)
+    return Response(stream_with_context(generate()), mimetype='text/event-stream', headers=hdrs)
 
 @collection_bp.route('/save', methods=['POST'])
 def save():

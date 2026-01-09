@@ -31,11 +31,17 @@ def search_baidu(keyword, page=1, limit=10, cookie=None):
     url = "https://www.baidu.com/s"
     params = {"wd": keyword, "pn": offset}
     ck = cookie if cookie is not None else current_app.config.get("BAIDU_COOKIE", "")
+    # Clean cookie to avoid header injection errors (remove \r\n etc)
+    if ck:
+        ck = ck.strip()
     
     try:
         # Use headers with cookie and robust user-agent
+        print(f"Crawling Baidu: {url} params={params}")
         resp = requests.get(url, headers=_headers(ck), params=params, timeout=10)
         resp.encoding = "utf-8"
+        
+        print(f"Response status: {resp.status_code}, URL: {resp.url}")
         
         # Check if redirected to captcha page
         if "wappass.baidu.com" in resp.url or "安全验证" in resp.text:
@@ -54,6 +60,7 @@ def search_baidu(keyword, page=1, limit=10, cookie=None):
             
         soup = BeautifulSoup(resp.text, "html.parser")
         items = soup.select(".c-container")
+        print(f"Found {len(items)} items")
         results = []
         
         for item in items:

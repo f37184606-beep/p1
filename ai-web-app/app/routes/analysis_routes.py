@@ -125,6 +125,9 @@ def chat():
             yield f"data: {json.dumps({'content': '错误：未配置激活的AI模型'})}\n\n"
         return Response(generate_error(), mimetype='text/event-stream')
 
+    # Cache model_name to avoid DetachedInstanceError after db.session.commit()
+    model_name = active_model.model_name
+
     client = OpenAI(
         api_key=active_model.api_key,
         base_url=active_model.api_url
@@ -158,7 +161,7 @@ def chat():
         try:
             yield f"data: {json.dumps({'content': '【进度】正在检索数据...'})}\n\n"
             c1 = client.chat.completions.create(
-                model=active_model.model_name,
+                model=model_name,
                 messages=msgs,
                 stream=False
             )
@@ -174,7 +177,7 @@ def chat():
                 msgs2 = msgs + [{"role": "assistant", "content": a1}]
             yield f"data: {json.dumps({'content': '【进度】正在生成可视化与报告...'})}\n\n"
             c2 = client.chat.completions.create(
-                model=active_model.model_name,
+                model=model_name,
                 messages=msgs2,
                 stream=False
             )
@@ -191,7 +194,7 @@ def chat():
             for _ in range(3):
                 try:
                     completion = client.chat.completions.create(
-                        model=active_model.model_name,
+                        model=model_name,
                         messages=messages,
                         tools=TOOLS,
                         tool_choice="auto",
@@ -253,6 +256,10 @@ def chat_once():
     active_model = AIConfig.query.filter_by(is_active=True).first()
     if not active_model:
         return jsonify({'success': False, 'content': '错误：未配置激活的AI模型'})
+    
+    # Cache model_name
+    model_name = active_model.model_name
+    
     client = OpenAI(api_key=active_model.api_key, base_url=active_model.api_url)
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -270,7 +277,7 @@ def chat_once():
         db.session.commit()
         try:
             c = client.chat.completions.create(
-                model=active_model.model_name,
+                model=model_name,
                 messages=messages,
                 tools=TOOLS,
                 tool_choice="auto",
@@ -285,7 +292,7 @@ def chat_once():
                         result = execute_query(sql)
                         messages.append(msg)
                         messages.append({"role": "tool", "tool_call_id": tc.id, "content": result})
-                c2 = client.chat.completions.create(model=active_model.model_name, messages=messages, stream=False)
+                c2 = client.chat.completions.create(model=model_name, messages=messages, stream=False)
                 content = sanitize_text(c2.choices[0].message.content)
                 am = ChatMessage(session_id=session_id, role='assistant', content=content)
                 db.session.add(am)
@@ -304,13 +311,13 @@ def chat_once():
                 {"role": "system", "content": SYSTEM_PROMPT + extra},
                 {"role": "user", "content": user_message}
             ]
-            c1 = client.chat.completions.create(model=active_model.model_name, messages=msgs, stream=False)
+            c1 = client.chat.completions.create(model=model_name, messages=msgs, stream=False)
             a1 = c1.choices[0].message.content or ""
             sql = extract_sql(a1) or ""
             if sql:
                 result_json = execute_query(sql)
                 msgs2 = msgs + [{"role": "assistant", "content": a1}, {"role": "user", "content": "我已得到了数据库结果，请基于我的原始需求输出最终回答，并在需要时提供json-echarts图表配置。切记不要在回复中包含SQL或原始JSON。"}]
-                c2 = client.chat.completions.create(model=active_model.model_name, messages=msgs2, stream=False)
+                c2 = client.chat.completions.create(model=model_name, messages=msgs2, stream=False)
                 content = sanitize_text(c2.choices[0].message.content)
                 am = ChatMessage(session_id=session_id, role='assistant', content=content)
                 db.session.add(am)

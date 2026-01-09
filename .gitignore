@@ -1,1 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.db
+.DS_Store
 /test_output.txt
+dist/
