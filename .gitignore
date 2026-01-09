@@ -9,3 +9,4 @@ venv/
 *.db
 .DS_Store
 /test_output.txt
+dist/
